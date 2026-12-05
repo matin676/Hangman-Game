@@ -1,98 +1,94 @@
-import React, { useRef, useEffect } from "react";
-import { useSound } from "../hooks/useSound";
+import React, { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import "../css/gamemodal.css";
+
+const CONFETTI_PIECES = Array.from({ length: 16 }, (_, i) => i);
 
 export default function Gamemodal({
   correctWord,
+  hint,
   playerGuessedCorrectly,
+  streak,
+  coinsEarned,
   onPlayAgain,
   gameOver,
 }) {
-  const message = playerGuessedCorrectly ? "Victory!" : "Game Over";
-  const message2 = playerGuessedCorrectly
-    ? "You guessed the word:"
-    : "The correct word was:";
-
-  const playAgainButtonRef = useRef(null);
-  const { playSound } = useSound();
-
-  const handlePlayAgainClick = () => {
-    playSound("/audio/playagain.mp3");
-    onPlayAgain();
-  };
+  const ctaRef = useRef(null);
 
   useEffect(() => {
-    if (gameOver) {
-      if (playerGuessedCorrectly) {
-        playSound("/audio/gamewin.mp3");
-      } else {
-        playSound("/audio/gameover.mp3");
-      }
+    if (gameOver && ctaRef.current) {
+      ctaRef.current.focus();
     }
-  }, [gameOver, playerGuessedCorrectly, playSound]);
+  }, [gameOver]);
+
+  if (!gameOver) return null;
 
   return (
-    <div className={`modal-overlay ${gameOver ? "show" : ""}`}>
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="round-summary-title"
+    >
       <div
-        className={`modal-content ${
-          playerGuessedCorrectly ? "modal-win" : "modal-lose"
+        className={`modal-sheet round-summary-sheet ${
+          playerGuessedCorrectly ? "is-win" : "is-loss"
         }`}
       >
-        {/* Confetti for win */}
         {playerGuessedCorrectly && (
-          <div className="confetti-container">
-            {[...Array(20)].map((_, i) => (
-              <div
+          <div className="confetti-burst" aria-hidden="true">
+            {CONFETTI_PIECES.map((i) => (
+              <span
                 key={i}
-                className="confetti"
-                style={{
-                  "--delay": `${Math.random() * 0.5}s`,
-                  "--x": `${Math.random() * 100}%`,
-                  "--rotation": `${Math.random() * 360}deg`,
-                }}
+                className="confetti-piece"
+                style={{ "--i": i }}
               />
             ))}
           </div>
         )}
 
-        <div
-          className={`modal-icon ${
-            playerGuessedCorrectly ? "" : "animate-shake"
-          }`}
-        >
-          {playerGuessedCorrectly ? "🎉" : "💀"}
+        <div className="summary-badge">
+          {playerGuessedCorrectly ? "Solved!" : "Out of Lives"}
         </div>
 
-        <h2
-          className={`modal-title ${
-            playerGuessedCorrectly ? "gradient-text" : ""
-          }`}
-        >
-          {message}
+        <h2 id="round-summary-title" className="summary-title">
+          {playerGuessedCorrectly ? "Brilliant Deduction" : "So Close!"}
         </h2>
 
-        <p className="modal-message">
-          {message2}
-          <span className="modal-word">{correctWord}</span>
-        </p>
+        <div className="summary-word-box">
+          <span className="summary-word-label">The word was</span>
+          <span className="summary-word">{correctWord.toUpperCase()}</span>
+          {hint && <p className="summary-fact">{hint}</p>}
+        </div>
 
-        <div className="modal-actions">
+        <div className="summary-metrics">
+          <div className="summary-metric">
+            <span className="metric-num">{streak}</span>
+            <span className="metric-label">Current Streak</span>
+          </div>
+          {playerGuessedCorrectly && (
+            <div className="summary-metric metric-accent">
+              <span className="metric-num">+{coinsEarned}</span>
+              <span className="metric-label">Tokens Earned</span>
+            </div>
+          )}
+        </div>
+
+        <div className="summary-actions">
           <button
-            className="btn btn-primary modal-btn"
-            onClick={handlePlayAgainClick}
-            ref={playAgainButtonRef}
+            ref={ctaRef}
+            type="button"
+            className="btn btn-primary summary-cta"
+            onClick={onPlayAgain}
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
-              <path d="M21 3v5h-5" />
-            </svg>
-            Play Again
+            <span>
+              {playerGuessedCorrectly ? "Next Word" : "Try Another"}
+            </span>
+            <kbd className="cta-kbd">Enter</kbd>
           </button>
+          <Link to="/menu" className="btn btn-ghost">
+            Change Realm
+          </Link>
         </div>
       </div>
     </div>

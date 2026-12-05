@@ -1,186 +1,96 @@
-/* ===================================
-   KEYBOARD COMPONENT STYLES
-   =================================== */
-
 .keyboard {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  margin-top: var(--space-6);
+  gap: 7px;
+  user-select: none;
 }
 
 .keyboard-row {
   display: flex;
   justify-content: center;
-  gap: var(--space-2);
+  gap: 6px;
 }
 
-/* Offset middle rows for QWERTY feel */
-.keyboard-row:nth-child(2) {
-  padding-left: calc(var(--space-4));
-}
-
-.keyboard-row:nth-child(3) {
-  padding-left: calc(var(--space-8));
-}
-
-/* Key Button */
 .key {
   position: relative;
-  width: 44px;
-  height: 52px;
+  flex: 1;
+  max-width: 54px;
+  min-width: 28px;
+  min-height: 46px;
+  height: clamp(44px, 6.2dvh, 52px);
+  border-radius: 12px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-bottom: 3px solid var(--border-strong);
+  box-shadow: var(--shadow-key);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-tertiary);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: var(--radius-lg);
-  cursor: pointer;
-  overflow: hidden;
-  transition: all var(--transition-fast);
-}
-
-.key::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.05) 0%,
-    transparent 50%
-  );
-  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: clamp(0.9rem, 2.2vw, 1.05rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  transition: transform 110ms var(--ease-spring),
+    background-color 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease,
+    border-color 140ms ease;
 }
 
 .key:hover:not(:disabled) {
-  transform: translateY(-2px);
-  background: var(--bg-card);
-  border-color: var(--primary-500);
-  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+  background-color: var(--bg-surface-muted);
+  transform: translateY(-1px);
 }
 
-.key:active:not(:disabled) {
-  transform: translateY(0);
+.key:active:not(:disabled),
+.key.key-pressed:not(:disabled) {
+  transform: translateY(2px) scale(0.96);
+  border-bottom-width: 1.5px;
 }
 
-.key:disabled {
-  cursor: not-allowed;
-  opacity: 0.4;
-}
-
-/* Key Letter */
-.key-letter {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  text-transform: uppercase;
-  color: var(--text-primary);
-  position: relative;
-  z-index: 1;
-}
-
-/* Key States */
 .key-correct {
-  background: var(--success-500);
-  border-color: var(--success-400);
-  opacity: 1 !important;
+  background-color: var(--success);
+  border-color: var(--success);
+  color: var(--success-text);
+  box-shadow: none;
+  cursor: default;
+  transform: scale(0.97);
 }
 
-.key-correct .key-letter {
-  color: white;
-}
-
-.key-correct:hover:not(:disabled) {
-  background: var(--success-500);
-  border-color: var(--success-400);
-  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);
-}
-
-.key-incorrect {
-  background: var(--error-500);
-  border-color: var(--error-400);
-  opacity: 0.6 !important;
-}
-
-.key-incorrect .key-letter {
-  color: white;
-}
-
+.key-incorrect,
 .key-eliminated {
-  background: var(--bg-tertiary);
-  border: 1px dashed rgba(255, 255, 255, 0.2);
-  opacity: 0.25 !important;
-  cursor: not-allowed;
+  background-color: var(--bg-surface-recessed);
+  border-color: var(--border-subtle);
+  border-bottom-width: 1px;
+  box-shadow: none;
+  color: var(--text-muted);
+  opacity: 0.44;
+  cursor: default;
+  transform: translateY(1px);
 }
 
+.key-incorrect .key-letter,
 .key-eliminated .key-letter {
   text-decoration: line-through;
-  opacity: 0.5;
-}
-
-/* Ripple Effect */
-.key-ripple {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at center,
-    rgba(255, 255, 255, 0.3) 0%,
-    transparent 70%
-  );
-  opacity: 0;
-  transform: scale(0);
-  transition: all 0.3s ease;
-}
-
-.key:active .key-ripple {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .key {
-    width: 36px;
-    height: 44px;
-  }
-
-  .key-letter {
-    font-size: var(--text-base);
-  }
-
-  .keyboard-row:nth-child(2) {
-    padding-left: var(--space-3);
-  }
-
-  .keyboard-row:nth-child(3) {
-    padding-left: var(--space-6);
-  }
+  text-decoration-thickness: 2px;
 }
 
 @media (max-width: 480px) {
   .keyboard {
-    gap: var(--space-1);
+    gap: 6px;
   }
 
   .keyboard-row {
-    gap: var(--space-1);
+    gap: 4px;
   }
 
   .key {
-    width: 28px;
-    height: 38px;
-    border-radius: var(--radius-md);
-  }
-
-  .key-letter {
-    font-size: var(--text-sm);
-  }
-
-  .keyboard-row:nth-child(2) {
-    padding-left: var(--space-2);
-  }
-
-  .keyboard-row:nth-child(3) {
-    padding-left: var(--space-4);
+    min-height: 44px;
+    height: 44px;
+    border-radius: 10px;
+    font-size: 0.92rem;
   }
 }

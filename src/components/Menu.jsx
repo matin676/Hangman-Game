@@ -1,36 +1,22 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { Suspense, lazy, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useSound } from "../hooks/useSound";
-import { DIFFICULTIES, STORAGE_KEYS } from "../constants";
+import { CATEGORY_META, DIFFICULTIES, STORAGE_KEYS } from "../constants";
+import Header from "./Header";
 import "../css/menu.css";
 
-const categories = [
-  {
-    id: "superhero",
-    name: "Superhero",
-    description: "Marvel & DC Heroes",
-    icon: "🦸",
-    gradient: "linear-gradient(135deg, #ef4444 0%, #f97316 100%)",
-  },
-  {
-    id: "animal",
-    name: "Animal",
-    description: "Wildlife Kingdom",
-    icon: "🦁",
-    gradient: "linear-gradient(135deg, #22c55e 0%, #10b981 100%)",
-  },
-  {
-    id: "movie",
-    name: "Movie",
-    description: "Famous Films",
-    icon: "🎬",
-    gradient: "linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%)",
-  },
-];
+const CustomRealmModal = lazy(() => import("./CustomRealmModal"));
+const StatsModal = lazy(() => import("./Stats"));
+const HowToPlayModal = lazy(() => import("./HowToPlayModal"));
+
+import { useGameStats } from "../hooks/useGameStats";
 
 export default function Menu() {
   const { playSound } = useSound();
-  const [difficulty, setDifficultyState] = React.useState(() => {
+  const navigate = useNavigate();
+  const { stats, winRate, resetStats } = useGameStats();
+
+  const [difficulty, setDifficultyState] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.DIFFICULTY);
       return saved || DIFFICULTIES.MEDIUM.id;
@@ -39,104 +25,134 @@ export default function Menu() {
     }
   });
 
+  const [showCustomModal, setShowCustomModal] = useState(false);
+  const [showStats, setShowStats] = useState(false);
+  const [showHowTo, setShowHowTo] = useState(false);
+
   const handleDifficultyChange = (id) => {
     setDifficultyState(id);
-    playSound("/audio/keyboard.mp3");
+    playSound("click");
     try {
       localStorage.setItem(STORAGE_KEYS.DIFFICULTY, id);
-    } catch (error) {
-      console.error("Failed to save difficulty:", error);
+    } catch {
+      // Ignore storage errors
     }
   };
 
-  const handleCategoryClick = () => {
-    playSound("/audio/keyboard.mp3");
+  const handleStartCustomRealm = (realmName) => {
+    setShowCustomModal(false);
+    playSound("click");
+    navigate(`/main/custom-${encodeURIComponent(realmName)}`);
   };
 
   return (
     <div className="menu-page">
-      <div className="menu-content">
-        <Link to="/" className="back-button">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path d="M19 12H5M12 19l-7-7 7-7" />
-          </svg>
-          <span>Back</span>
-        </Link>
+      <Header
+        onStatsClick={() => setShowStats(true)}
+        onHowToPlayClick={() => setShowHowTo(true)}
+      />
 
-        <div className="menu-header animate-fade-in-down">
-          <h1 className="menu-title gradient-text">Select Difficulty</h1>
-          <div className="difficulty-selector">
-            {Object.values(DIFFICULTIES).map((d) => (
-              <button
-                key={d.id}
-                className={`difficulty-btn ${
-                  difficulty === d.id ? "active" : ""
-                }`}
-                onClick={() => handleDifficultyChange(d.id)}
-              >
-                <span className="diff-label">{d.label}</span>
-                <span className="diff-guesses">{d.guesses} Guesses</span>
-              </button>
-            ))}
+      <main className="menu-main">
+        <section className="menu-section" aria-labelledby="difficulty-heading">
+          <div className="section-header">
+            <h1 id="difficulty-heading" className="menu-heading">
+              Choose Your Challenge
+            </h1>
+            <p className="menu-subheading">
+              Select attempt count, then pick a puzzle realm.
+            </p>
           </div>
 
-          <h2 className="menu-subtitle" style={{ marginTop: "var(--space-8)" }}>
-            Choose Category
-          </h2>
-          <p className="menu-subtitle">Select a category to start playing</p>
-        </div>
-
-        <div className="categories-grid">
-          {categories.map((category, index) => (
-            <Link
-              key={category.id}
-              to={`/main/${category.id}`}
-              className={`category-card animate-fade-in-up stagger-${
-                index + 1
-              }`}
-              onClick={handleCategoryClick}
-              style={{ "--card-gradient": category.gradient }}
-            >
-              <div className="category-icon-container">
-                <span className="category-icon">{category.icon}</span>
-              </div>
-              <div className="category-info">
-                <h2 className="category-name">{category.name}</h2>
-                <p className="category-description">{category.description}</p>
-              </div>
-              <div className="category-arrow">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
+          <div className="difficulty-segmented" role="radiogroup" aria-label="Difficulty level">
+            {Object.values(DIFFICULTIES).map((d) => {
+              const active = difficulty === d.id;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  className={`diff-option ${active ? "is-active" : ""}`}
+                  onClick={() => handleDifficultyChange(d.id)}
                 >
-                  <path d="M5 12h14M12 5l7 7-7 7" />
-                </svg>
-              </div>
-              <div className="category-glow"></div>
-            </Link>
-          ))}
-        </div>
+                  <span className="diff-name">{d.label}</span>
+                  <span className="diff-meta">
+                    {d.guesses} lives · {d.multiplier}x
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
-        <div className="menu-tip animate-fade-in">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 16v-4M12 8h.01" />
-          </svg>
-          <span>Words are generated by AI - each game is unique!</span>
-        </div>
-      </div>
+        <section className="menu-section" aria-labelledby="realms-heading">
+          <h2 id="realms-heading" className="section-label">
+            Select a Realm
+          </h2>
+
+          <div className="realms-grid">
+            {Object.values(CATEGORY_META).map((cat) => (
+              <Link
+                key={cat.id}
+                to={`/main/${cat.id}`}
+                className="realm-card"
+                onClick={() => playSound("click")}
+              >
+                <span className="realm-badge">{cat.badge}</span>
+                <h3 className="realm-title">{cat.name}</h3>
+                <p className="realm-desc">{cat.description}</p>
+                <span className="realm-arrow" aria-hidden="true">
+                  Play →
+                </span>
+              </Link>
+            ))}
+
+            <button
+              type="button"
+              className="realm-card realm-card-custom"
+              onClick={() => {
+                playSound("click");
+                setShowCustomModal(true);
+              }}
+            >
+              <span className="realm-badge">AI TOPIC</span>
+              <h3 className="realm-title">Custom Realm</h3>
+              <p className="realm-desc">
+                Any theme up to 50 chars, crafted on demand
+              </p>
+              <span className="realm-arrow" aria-hidden="true">
+                Create +
+              </span>
+            </button>
+          </div>
+        </section>
+      </main>
+
+      {showCustomModal && (
+        <Suspense fallback={null}>
+          <CustomRealmModal
+            onClose={() => setShowCustomModal(false)}
+            onStartRealm={handleStartCustomRealm}
+          />
+        </Suspense>
+      )}
+
+      {showStats && (
+        <Suspense fallback={null}>
+          <StatsModal
+            stats={stats}
+            winRate={winRate}
+            onClose={() => setShowStats(false)}
+            onReset={resetStats}
+          />
+        </Suspense>
+      )}
+
+      {showHowTo && (
+        <Suspense fallback={null}>
+          <HowToPlayModal onClose={() => setShowHowTo(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -1,9 +1,7 @@
-// Game constants for easy maintenance and scalability
 export const GAME_CONFIG = {
   CATEGORIES: ["superhero", "animal", "movie"],
-  API_RETRY_COUNT: 3,
-  API_RETRY_DELAY_MS: 500,
   BASE_COIN_REWARD: 10,
+  MAX_CUSTOM_REALM_LENGTH: 50,
 };
 
 export const DIFFICULTIES = {
@@ -31,25 +29,30 @@ export const DIFFICULTIES = {
 };
 
 export const THEMES = {
-  CYBERPUNK: { id: "cyberpunk", label: "Cyberpunk", icon: "🌌" },
-  OCEAN: { id: "ocean", label: "Deep Ocean", icon: "🌊" },
-  FOREST: { id: "forest", label: "Midnight Forest", icon: "🌲" },
+  LIGHT: {
+    id: "light",
+    label: "Daylight Paper",
+    themeColor: "#FAF8F5",
+  },
+  DARK: {
+    id: "dark",
+    label: "Midnight Arcade",
+    themeColor: "#121316",
+  },
 };
 
 export const POWER_UPS = {
   SCAN: {
     id: "scan",
-    label: "Scan",
-    icon: "🔍",
+    label: "Reveal Letter",
     cost: 50,
-    description: "Reveal 1 letter",
+    description: "Reveal 1 hidden letter",
   },
   ELIMINATE: {
     id: "eliminate",
-    label: "Eliminate",
-    icon: "❌",
+    label: "Trim Keys",
     cost: 30,
-    description: "Remove 2 wrong keys",
+    description: "Remove 2 wrong letters",
   },
 };
 
@@ -66,33 +69,36 @@ export const STORAGE_KEYS = {
   DIFFICULTY: "hangman_difficulty",
 };
 
-export const AUDIO_PATHS = {
-  START_GAME: "/audio/startgame.mp3",
-  KEYBOARD: "/audio/keyboard.mp3",
-  CORRECT: "/audio/correct.mp3",
-  WRONG: "/audio/wrong.mp3",
-  GAME_WIN: "/audio/gamewin.mp3",
-  GAME_OVER: "/audio/gameover.mp3",
-  PLAY_AGAIN: "/audio/playagain.mp3",
-};
-
 export const CATEGORY_META = {
   superhero: {
-    icon: "🦸",
+    id: "superhero",
     name: "Superhero",
     description: "Marvel & DC Heroes",
-    gradient: "linear-gradient(135deg, #ef4444 0%, #f97316 100%)",
+    badge: "HEROES",
   },
   animal: {
-    icon: "🦁",
+    id: "animal",
     name: "Animal",
-    description: "Wildlife Kingdom",
-    gradient: "linear-gradient(135deg, #22c55e 0%, #10b981 100%)",
+    description: "Wildlife & Creatures",
+    badge: "FAUNA",
   },
   movie: {
-    icon: "🎬",
+    id: "movie",
     name: "Movie",
-    description: "Famous Films",
-    gradient: "linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%)",
+    description: "Iconic Film Titles",
+    badge: "CINEMA",
   },
 };
+
+export function formatCategoryLabel(category) {
+  if (!category) return "General";
+  if (CATEGORY_META[category]) return CATEGORY_META[category].name;
+  if (category.startsWith("custom-")) {
+    try {
+      return decodeURIComponent(category.slice(7));
+    } catch {
+      return category.slice(7);
+    }
+  }
+  return category.charAt(0).toUpperCase() + category.slice(1);
+}

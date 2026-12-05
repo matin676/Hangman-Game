@@ -1,14 +1,13 @@
 import React from "react";
-import { Link } from "react-router-dom";
 
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false, error: null };
+    this.state = { hasError: false };
   }
 
-  static getDerivedStateFromError(error) {
-    return { hasError: true, error };
+  static getDerivedStateFromError() {
+    return { hasError: true };
   }
 
   componentDidCatch(error, errorInfo) {
@@ -18,13 +17,16 @@ export default class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="error-boundary">
+        <main className="error-boundary" role="alert">
           <div className="error-boundary-content">
-            <span className="error-icon">💥</span>
             <h1>Something went wrong</h1>
-            <p>We're sorry, an unexpected error occurred.</p>
+            <p>
+              An unexpected display error occurred. Refresh the page or head
+              back to the title screen.
+            </p>
             <div className="error-actions">
               <button
+                type="button"
                 className="btn btn-primary"
                 onClick={() => window.location.reload()}
               >
@@ -35,7 +37,7 @@ export default class ErrorBoundary extends React.Component {
               </a>
             </div>
           </div>
-        </div>
+        </main>
       );
     }
 

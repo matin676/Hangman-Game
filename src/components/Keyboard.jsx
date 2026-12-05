@@ -1,65 +1,82 @@
-import React, { useMemo } from "react";
-import { useSound } from "../hooks/useSound";
+import React, { memo, useCallback } from "react";
 import "../css/keyboard.css";
 
-const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
+const QWERTY_ROWS = [
+  ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+  ["a", "s", "d", "f", "g", "h", "j", "k", "l"],
+  ["z", "x", "c", "v", "b", "n", "m"],
+];
 
-export default function Keyboard({
+const KeyButton = memo(function KeyButton({
+  letter,
+  status,
+  isDisabled,
+  isPressed,
+  onSelect,
+}) {
+  const handlePress = useCallback(() => {
+    if (!isDisabled) {
+      onSelect(letter);
+    }
+  }, [isDisabled, letter, onSelect]);
+
+  return (
+    <button
+      type="button"
+      className={`key key-${status} ${isPressed ? "key-pressed" : ""}`}
+      onClick={handlePress}
+      disabled={isDisabled}
+      aria-label={`Letter ${letter.toUpperCase()}${
+        status === "correct"
+          ? ", correct"
+          : status === "incorrect"
+          ? ", incorrect"
+          : status === "eliminated"
+          ? ", eliminated"
+          : ""
+      }`}
+    >
+      <span className="key-letter">{letter.toUpperCase()}</span>
+    </button>
+  );
+});
+
+function Keyboard({
   selectedLetters,
   eliminatedLetters = [],
   correctWord = "",
   gameOver,
+  activeKey,
   onLetterClick,
 }) {
-  const { playSound } = useSound();
-
-  // Determine if a letter is correct, incorrect, or eliminated
-  const getLetterStatus = (letter) => {
-    if (eliminatedLetters.includes(letter)) return "eliminated";
-    if (!selectedLetters.includes(letter)) return "default";
-    if (correctWord.toLowerCase().includes(letter)) return "correct";
-    return "incorrect";
-  };
-
-  const handleClick = (letter) => {
-    if (!selectedLetters.includes(letter) && !gameOver) {
-      playSound("/audio/keyboard.mp3");
-      onLetterClick(letter);
-    }
-  };
-
-  // Split letters into rows for QWERTY-like layout
-  const rows = useMemo(
-    () => [
-      LETTERS.slice(0, 10), // q-p (first 10)
-      LETTERS.slice(10, 19), // a-l (next 9)
-      LETTERS.slice(19, 26), // z-m (last 7)
-    ],
-    []
-  );
+  const normalizedWord = correctWord.toLowerCase();
 
   return (
-    <div className="keyboard">
-      {rows.map((row, rowIndex) => (
+    <div className="keyboard" role="group" aria-label="On-screen keyboard">
+      {QWERTY_ROWS.map((row, rowIndex) => (
         <div key={rowIndex} className="keyboard-row">
           {row.map((letter) => {
-            const status = getLetterStatus(letter);
-            const isDisabled =
-              selectedLetters.includes(letter) ||
-              eliminatedLetters.includes(letter) ||
-              gameOver;
+            const isSelected = selectedLetters.includes(letter);
+            const isEliminated = eliminatedLetters.includes(letter);
+            const status = isEliminated
+              ? "eliminated"
+              : !isSelected
+              ? "default"
+              : normalizedWord.includes(letter)
+              ? "correct"
+              : "incorrect";
+
+            const isDisabled = isSelected || isEliminated || gameOver;
 
             return (
-              <button
+              <KeyButton
                 key={letter}
-                className={`key key-${status}`}
-                onClick={() => handleClick(letter)}
-                disabled={isDisabled}
-                aria-label={`Letter ${letter}`}
-              >
-                <span className="key-letter">{letter}</span>
-                <span className="key-ripple"></span>
-              </button>
+                letter={letter}
+                status={status}
+                isDisabled={isDisabled}
+                isPressed={activeKey === letter}
+                onSelect={onLetterClick}
+              />
             );
           })}
         </div>
@@ -67,3 +84,5 @@ export default function Keyboard({
     </div>
   );
 }
+
+export default memo(Keyboard);

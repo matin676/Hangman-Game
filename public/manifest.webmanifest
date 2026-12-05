@@ -1,0 +1,26 @@
+{
+  "name": "Hangman — AI-Powered Word & Trivia Game",
+  "short_name": "Hangman",
+  "description": "Play a tactile editorial Hangman word guessing game with curated and custom AI realms.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#FAF8F5",
+  "background_color": "#FAF8F5",
+  "categories": ["games", "entertainment", "education"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/hangman.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -4,51 +4,72 @@ import React, {
   useState,
   useEffect,
   useCallback,
+  useMemo,
 } from "react";
-
-const STORAGE_KEY = "hangman_stats";
+import { STORAGE_KEYS } from "../constants";
 
 const defaultStats = {
   gamesPlayed: 0,
   gamesWon: 0,
   currentStreak: 0,
   bestStreak: 0,
-  coins: 100, // Starting balance
+  coins: 100,
   categoryStats: {
     superhero: { played: 0, won: 0 },
     animal: { played: 0, won: 0 },
     movie: { played: 0, won: 0 },
+    custom: { played: 0, won: 0 },
   },
 };
 
-const GameContext = createContext();
+const GameContext = createContext(null);
+
+function normalizeStatsCategory(category) {
+  if (!category) return "custom";
+  if (category.startsWith("custom-")) return "custom";
+  if (
+    category === "superhero" ||
+    category === "animal" ||
+    category === "movie"
+  ) {
+    return category;
+  }
+  return "custom";
+}
 
 export function GameProvider({ children }) {
   const [stats, setStats] = useState(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(STORAGE_KEYS.STATS);
       if (!saved) return defaultStats;
       const parsed = JSON.parse(saved);
-      // Merge with defaultStats to ensure new fields are present
-      return { ...defaultStats, ...parsed };
+      return {
+        ...defaultStats,
+        ...parsed,
+        categoryStats: {
+          ...defaultStats.categoryStats,
+          ...(parsed.categoryStats || {}),
+        },
+      };
     } catch {
       return defaultStats;
     }
   });
 
-  // Persist stats to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
-    } catch (error) {
-      console.error("Failed to save stats:", error);
+      localStorage.setItem(STORAGE_KEYS.STATS, JSON.stringify(stats));
+    } catch {
+      // Ignore storage quota errors
     }
   }, [stats]);
 
   const recordGame = useCallback((category, won, reward = 0) => {
+    const bucket = normalizeStatsCategory(category);
     setStats((prev) => {
       const newStreak = won ? prev.currentStreak + 1 : 0;
       const newBestStreak = Math.max(prev.bestStreak, newStreak);
+      const prevCat = prev.categoryStats[bucket] || { played: 0, won: 0 };
 
       return {
         ...prev,
@@ -59,11 +80,9 @@ export function GameProvider({ children }) {
         coins: prev.coins + (won ? reward : 0),
         categoryStats: {
           ...prev.categoryStats,
-          [category]: {
-            played: prev.categoryStats[category].played + 1,
-            won: won
-              ? prev.categoryStats[category].won + 1
-              : prev.categoryStats[category].won,
+          [bucket]: {
+            played: prevCat.played + 1,
+            won: won ? prevCat.won + 1 : prevCat.won,
           },
         },
       };
@@ -95,14 +114,17 @@ export function GameProvider({ children }) {
       ? Math.round((stats.gamesWon / stats.gamesPlayed) * 100)
       : 0;
 
-  const value = {
-    stats,
-    winRate,
-    recordGame,
-    earnCoins,
-    spendCoins,
-    resetStats,
-  };
+  const value = useMemo(
+    () => ({
+      stats,
+      winRate,
+      recordGame,
+      earnCoins,
+      spendCoins,
+      resetStats,
+    }),
+    [stats, winRate, recordGame, earnCoins, spendCoins, resetStats]
+  );
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }
