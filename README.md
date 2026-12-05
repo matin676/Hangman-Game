@@ -1,4 +1,4 @@
-# Hangman — AI-Powered Word & Trivia Game
+# Hangman - AI-Powered Word & Trivia Game
 
 A tactile, distraction-free Hangman word game built with **React 19**, **Vite 6**, and **Google Gemini** behind a hardened server-side proxy.
 
