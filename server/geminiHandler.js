@@ -73,7 +73,7 @@ let cachedClient = null;
 let cachedApiKey = null;
 
 function getGenAIClient() {
-  const apiKey = (process.env.VITE_GEMINI_API_KEY || "").trim();
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
     return null;
   }
@@ -108,17 +108,27 @@ function normalizeOrigin(raw) {
 function getAllowedOrigins() {
   const allowed = new Set();
   const envOrigins = process.env.ALLOWED_ORIGIN || "";
-  for (const entry of envOrigins.split(",")) {
-    const normalized = normalizeOrigin(entry);
-    if (normalized) {
-      allowed.add(normalized);
+  if (envOrigins.trim()) {
+    for (const entry of envOrigins.split(",")) {
+      const normalized = normalizeOrigin(entry);
+      if (normalized) {
+        allowed.add(normalized);
+      }
+    }
+  } else {
+    for (const platformUrl of [process.env.URL, process.env.DEPLOY_PRIME_URL]) {
+      const normalized = normalizeOrigin(platformUrl);
+      if (normalized) {
+        allowed.add(normalized);
+      }
     }
   }
 
   const isProd =
     process.env.NODE_ENV === "production" ||
     process.env.CONTEXT === "production" ||
-    process.env.VERCEL_ENV === "production";
+    process.env.VERCEL_ENV === "production" ||
+    Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME && !process.env.NETLIFY_DEV);
 
   if (!isProd) {
     for (const devOrigin of DEV_LOCAL_ORIGINS) {
