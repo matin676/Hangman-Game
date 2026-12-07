@@ -10,6 +10,7 @@ A tactile, distraction-free Hangman word game built with **React 19**, **Vite 6*
 ## Features
 
 ### Tactile Editorial Arcade UI
+
 - **Two Refined Themes**: **Daylight Paper** (warm off-white default) and **Midnight Arcade** (low-glare dark slate), respecting `prefers-color-scheme` on first visit and persisting in `localStorage`.
 - **Zero-Scroll Game Arena**: Engineered to fit within `100dvh` across mobile and desktop viewports with zero vertical scrolling during active play.
 - **Animated SVG Stage**: Smooth-stroked SVG gallows and progressive character drawing driven by GPU-friendly CSS `stroke-dashoffset` transitions.
@@ -17,6 +18,7 @@ A tactile, distraction-free Hangman word game built with **React 19**, **Vite 6*
 - **Web Audio Sound Effects**: Zero-dependency synthesized key taps, chimes, and thuds via the browser Web Audio API (muted by default, toggleable in the HUD).
 
 ### AI Realms, Controls & Progression
+
 - **Curated & Custom AI Realms**: Play **Superhero**, **Animal**, or **Movie**, or create a **Custom Realm** (up to 50 characters) generated on demand.
 - **Offline Fail-Safe**: Automatically falls back to a built-in local puzzle library if the API is unreachable or rate-limited.
 - **Full Keyboard Parity**:
@@ -72,10 +74,12 @@ npm run build
 ## Deployment
 
 Set the following non-public environment variables in your hosting dashboard:
+
 - `GEMINI_API_KEY`: Your Google Gemini API key
 - `ALLOWED_ORIGIN`: Your production origin (e.g. `https://hangman77.netlify.app`, comma-separated if multiple)
 
 Supported setups included in this repository:
+
 - **Netlify**: Configured via `netlify.toml` (`publish = "build"`, `functions = "netlify/functions"`) mapping `/api/*` to `netlify/functions/gemini.js`.
 - **Vercel**: Supported via `api/gemini.js` with Output Directory set to `build`.
 

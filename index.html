@@ -1,97 +1,79 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#FAF8F5" />
 
-    <!-- Primary SEO -->
-    <title>Hangman — AI-Powered Word &amp; Trivia Game</title>
-    <meta
-      name="title"
-      content="Hangman — AI-Powered Word &amp; Trivia Game"
-    />
-    <meta
-      name="description"
-      content="Play a tactile, distraction-free Hangman word game powered by curated and custom AI realms. Guess letter by letter with smart clues, streak tracking, and offline play."
-    />
-    <meta
-      name="keywords"
-      content="hangman game, word puzzle, trivia game, AI word game, vocabulary puzzle, browser game, free word game"
-    />
-    <meta name="author" content="Matin Imam" />
-    <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://hangman77.netlify.app/" />
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#FAF8F5" />
 
-    <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://hangman77.netlify.app/" />
-    <meta
-      property="og:title"
-      content="Hangman — AI-Powered Word &amp; Trivia Game"
-    />
-    <meta
-      property="og:description"
-      content="Play a crisp, tactile Hangman word game with curated categories, custom AI realms, smart clues, and local streak tracking."
-    />
-    <meta property="og:image" content="https://hangman77.netlify.app/hangman.png" />
-    <meta property="og:site_name" content="Hangman" />
+  <!-- Primary SEO -->
+  <title>Hangman - AI-Powered Word &amp; Trivia Game</title>
+  <meta name="title" content="Hangman - AI-Powered Word &amp; Trivia Game" />
+  <meta name="description"
+    content="Play a tactile, distraction-free Hangman word game powered by curated and custom AI realms. Guess letter by letter with smart clues, streak tracking, and offline play." />
+  <meta name="keywords"
+    content="hangman game, word puzzle, trivia game, AI word game, vocabulary puzzle, browser game, free word game" />
+  <meta name="author" content="Matin Imam" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://hangman77.netlify.app/" />
 
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://hangman77.netlify.app/" />
-    <meta
-      name="twitter:title"
-      content="Hangman — AI-Powered Word &amp; Trivia Game"
-    />
-    <meta
-      name="twitter:description"
-      content="Play a crisp, tactile Hangman word game with curated categories, custom AI realms, and smart clues."
-    />
-    <meta name="twitter:image" content="https://hangman77.netlify.app/hangman.png" />
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://hangman77.netlify.app/" />
+  <meta property="og:title" content="Hangman - AI-Powered Word &amp; Trivia Game" />
+  <meta property="og:description"
+    content="Play a crisp, tactile Hangman word game with curated categories, custom AI realms, smart clues, and local streak tracking." />
+  <meta property="og:image" content="https://hangman77.netlify.app/hangman.png" />
+  <meta property="og:site_name" content="Hangman" />
 
-    <!-- Favicons & PWA -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate icon" href="/favicon.ico" />
-    <link rel="apple-touch-icon" href="/hangman.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Hangman" />
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://hangman77.netlify.app/" />
+  <meta name="twitter:title" content="Hangman - AI-Powered Word &amp; Trivia Game" />
+  <meta name="twitter:description"
+    content="Play a crisp, tactile Hangman word game with curated categories, custom AI realms, and smart clues." />
+  <meta name="twitter:image" content="https://hangman77.netlify.app/hangman.png" />
 
-    <!-- Fonts (display=swap for fast first paint) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-    />
+  <!-- Favicons & PWA -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" href="/hangman.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Hangman" />
 
-    <!-- Pre-paint theme initialization to prevent FOUC -->
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem("hangman_theme");
-          var theme =
-            saved === "light" || saved === "dark"
-              ? saved
-              : window.matchMedia &&
-                window.matchMedia("(prefers-color-scheme: dark)").matches
+  <!-- Fonts (display=swap for fast first paint) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
+
+  <!-- Pre-paint theme initialization to prevent FOUC -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("hangman_theme");
+        var theme =
+          saved === "light" || saved === "dark"
+            ? saved
+            : window.matchMedia &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches
               ? "dark"
               : "light";
-          document.documentElement.setAttribute("data-theme", theme);
-          document.documentElement.style.colorScheme = theme;
-        } catch (e) {}
-      })();
-    </script>
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.style.colorScheme = theme;
+      } catch (e) { }
+    })();
+  </script>
 
-    <!-- Structured Data -->
-    <script type="application/ld+json">
+  <!-- Structured Data -->
+  <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": ["VideoGame", "WebApplication"],
-        "name": "Hangman — AI-Powered Word & Trivia Game",
+        "name": "Hangman - AI-Powered Word & Trivia Game",
         "description": "Tactile word deduction game featuring curated categories, custom AI-generated realms, smart clues, and offline support.",
         "url": "https://hangman77.netlify.app/",
         "genre": ["Word", "Puzzle", "Trivia"],
@@ -106,11 +88,12 @@
         }
       }
     </script>
-  </head>
+</head>
 
-  <body>
-    <noscript>You need to enable JavaScript to play Hangman.</noscript>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<body>
+  <noscript>You need to enable JavaScript to play Hangman.</noscript>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+
 </html>
